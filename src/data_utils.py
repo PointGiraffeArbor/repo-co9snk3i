@@ -5,12 +5,25 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, TypeVar
 T = TypeVar("T")
 
 
-def flatten(nested_list: List) -> List:
-    """Flatten a nested list into a single list."""
+def flatten(nested_list: List, *, _depth: int = 0, max_depth: int = 100) -> List:
+    """Flatten a nested list into a single list.
+
+    Args:
+        nested_list: The list to flatten.
+        max_depth: Maximum nesting depth to recurse into (default 100).
+
+    Raises:
+        RecursionError: If nesting exceeds max_depth.
+    """
+    if _depth > max_depth:
+        raise RecursionError(
+            f"Maximum nesting depth ({max_depth}) exceeded; "
+            "input may be circular or too deeply nested"
+        )
     result = []
     for item in nested_list:
         if isinstance(item, list):
-            result.extend(flatten(item))
+            result.extend(flatten(item, _depth=_depth + 1, max_depth=max_depth))
         else:
             result.append(item)
     return result

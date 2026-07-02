@@ -36,8 +36,14 @@ def validate_password(password: str) -> Tuple[bool, List[str]]:
 
 
 def validate_url(url: str) -> bool:
-    """Basic URL validation."""
-    pattern = r"^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/\S*)?$"
+    """Basic URL validation.
+
+    Rejects leading/trailing hyphens or dots in domain labels and
+    caps total length at 2083 characters (browser practical limit).
+    """
+    if len(url) > 2083:
+        return False
+    pattern = r"^https?://[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}(?::\d{1,5})?(/\S*)?$"
     return bool(re.match(pattern, url))
 
 

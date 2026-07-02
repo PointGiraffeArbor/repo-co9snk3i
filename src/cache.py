@@ -123,26 +123,52 @@ class TTLCache:
         return len(self._cache)
 
 
-def memoize(func: Callable) -> Callable:
-    """Simple memoization decorator."""
-    cache: Dict[Any, Any] = {}
+def memoize(func: Callable = None, *, max_size: int = 1024) -> Callable:
+    """Simple memoization decorator with bounded cache size.
 
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        key = (args, tuple(sorted(kwargs.items())))
-        if key not in cache:
-            cache[key] = func(*args, **kwargs)
-        return cache[key]
+    Args:
+        func: The function to memoize.
+        max_size: Maximum number of cached results (default 1024).
+            When exceeded, the entire cache is cleared to reclaim memory.
+    """
+    def decorator(fn: Callable) -> Callable:
+        cache: Dict[Any, Any] = {}
 
-    wrapper.cache = cache
-    wrapper.cache_clear = lambda: cache.clear()
-    return wrapper
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            key = (args, tuple(sorted(kwargs.items())))
+            if key not in cache:
+                if len(cache) >= max_size:
+                    cache.clear()
+                cache[key] = fn(*args, **kwargs)
+            return cache[key]
+
+        wrapper.cache = cache
+        wrapper.cache_clear = lambda: cache.clear()
+        return wrapper
+
+    if func is not None:
+        return decorator(func)
+    return decorator
 
 
-def timed_memoize(ttl: float = 60.0) -> Callable:
-    """Memoization decorator with time-to-live."""
+def timed_memoize(ttl: float = 60.0, max_size: int = 1024) -> Callable:
+    """Memoization decorator with time-to-live and bounded cache size.
+
+    Args:
+        ttl: Time-to-live in seconds for cached results.
+        max_size: Maximum number of cached results (default 1024).
+            When exceeded, expired entries are purged first; if still
+            over limit the entire cache is cleared.
+    """
     def decorator(func: Callable) -> Callable:
         cache: Dict[Any, Tuple[Any, float]] = {}
+
+        def _evict_expired() -> None:
+            now = time.time()
+            expired = [k for k, (_, exp) in cache.items() if now >= exp]
+            for k in expired:
+                del cache[k]
 
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -152,6 +178,11 @@ def timed_memoize(ttl: float = 60.0) -> Callable:
                 value, expiry = cache[key]
                 if now < expiry:
                     return value
+                del cache[key]
+            if len(cache) >= max_size:
+                _evict_expired()
+            if len(cache) >= max_size:
+                cache.clear()
             result = func(*args, **kwargs)
             cache[key] = (result, now + ttl)
             return result
