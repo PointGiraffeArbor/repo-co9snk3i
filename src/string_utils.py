@@ -65,8 +65,14 @@ def camel_to_snake(s: str) -> str:
 
 
 def is_valid_email(email: str) -> bool:
-    """Basic email validation."""
-    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    """Basic email validation.
+
+    Rejects consecutive dots, leading/trailing dots in local or domain
+    parts, and caps total length per RFC 5321.
+    """
+    if len(email) > 254:
+        return False
+    pattern = r"^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$"
     return bool(re.match(pattern, email))
 
 
