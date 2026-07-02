@@ -107,17 +107,48 @@ def zip_with_index(lst: List[T], start: int = 0) -> List[Tuple[int, T]]:
 
 
 def invert_dict(d: Dict) -> Dict:
-    """Invert a dictionary (swap keys and values)."""
-    return {v: k for k, v in d.items()}
+    """Invert a dictionary (swap keys and values).
+
+    Raises ValueError if values are not unique, since that would silently
+    discard entries.
+    """
+    inverted: Dict = {}
+    for k, v in d.items():
+        if v in inverted:
+            raise ValueError(
+                f"Cannot invert dict: duplicate value {v!r} "
+                f"found for keys {inverted[v]!r} and {k!r}"
+            )
+        inverted[v] = k
+    return inverted
 
 
 def pluck(lst: List[Dict], key: str) -> List:
     """Extract a specific key from a list of dictionaries."""
-    return [d.get(key) for d in lst]
+    result = []
+    for i, item in enumerate(lst):
+        if not isinstance(item, dict):
+            raise TypeError(
+                f"Expected dict at index {i}, got {type(item).__name__}"
+            )
+        result.append(item.get(key))
+    return result
+
+
+def _is_sorted(lst: List) -> bool:
+    """Check if a list is sorted in non-decreasing order."""
+    for i in range(len(lst) - 1):
+        if lst[i] > lst[i + 1]:
+            return False
+    return True
 
 
 def merge_sorted(list1: List, list2: List) -> List:
     """Merge two sorted lists into a single sorted list."""
+    if list1 and not _is_sorted(list1):
+        raise ValueError("list1 is not sorted")
+    if list2 and not _is_sorted(list2):
+        raise ValueError("list2 is not sorted")
     result = []
     i = j = 0
     while i < len(list1) and j < len(list2):

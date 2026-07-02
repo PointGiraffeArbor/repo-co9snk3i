@@ -197,6 +197,10 @@ class TestInvertDict:
     def test_empty(self):
         assert invert_dict({}) == {}
 
+    def test_duplicate_values_raises(self):
+        with pytest.raises(ValueError, match="duplicate value"):
+            invert_dict({"a": 1, "b": 1})
+
 
 class TestPluck:
     def test_basic(self):
@@ -209,6 +213,10 @@ class TestPluck:
 
     def test_empty_list(self):
         assert pluck([], "key") == []
+
+    def test_non_dict_item_raises(self):
+        with pytest.raises(TypeError, match="Expected dict at index 1"):
+            pluck([{"a": 1}, "not_a_dict"], "a")
 
 
 class TestMergeSorted:
@@ -224,3 +232,11 @@ class TestMergeSorted:
 
     def test_duplicates(self):
         assert merge_sorted([1, 2, 2], [2, 3, 3]) == [1, 2, 2, 2, 3, 3]
+
+    def test_unsorted_list1_raises(self):
+        with pytest.raises(ValueError, match="list1 is not sorted"):
+            merge_sorted([3, 1, 2], [1, 2, 3])
+
+    def test_unsorted_list2_raises(self):
+        with pytest.raises(ValueError, match="list2 is not sorted"):
+            merge_sorted([1, 2, 3], [3, 1, 2])

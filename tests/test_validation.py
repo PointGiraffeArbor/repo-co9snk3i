@@ -279,6 +279,25 @@ class TestValidateJsonSchema:
         data = {"name": "Alice"}
         is_valid, errors = validate_json_schema(data, schema)
         assert is_valid is False
+        assert "age: required field missing" in errors[0]
+
+    def test_required_field_error_path_format(self):
+        schema = {
+            "type": "dict",
+            "properties": {
+                "user": {
+                    "type": "dict",
+                    "properties": {
+                        "email": {"type": "string"},
+                    },
+                    "required": ["email"],
+                },
+            },
+        }
+        data = {"user": {}}
+        is_valid, errors = validate_json_schema(data, schema)
+        assert is_valid is False
+        assert "user.email: required field missing" in errors[0]
 
     def test_empty_list_with_items_schema(self):
         schema = {"type": "list", "items": {"type": "integer"}}
