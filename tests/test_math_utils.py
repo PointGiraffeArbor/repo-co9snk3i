@@ -113,6 +113,12 @@ class TestLcm:
     def test_same_number(self):
         assert lcm(7, 7) == 7
 
+    def test_non_integer_raises(self):
+        with pytest.raises(TypeError, match="must be integers"):
+            lcm(3.5, 2)
+        with pytest.raises(TypeError, match="must be integers"):
+            lcm(2, 3.5)
+
 
 class TestMean:
     def test_basic(self):
@@ -127,6 +133,10 @@ class TestMean:
     def test_empty_raises(self):
         with pytest.raises(ValueError, match="empty list"):
             mean([])
+
+    def test_non_numeric_raises(self):
+        with pytest.raises(TypeError, match="All elements must be numeric"):
+            mean([1, 2, "three"])
 
 
 class TestMedian:
@@ -146,6 +156,10 @@ class TestMedian:
         with pytest.raises(ValueError, match="empty list"):
             median([])
 
+    def test_non_numeric_raises(self):
+        with pytest.raises(TypeError, match="All elements must be numeric"):
+            median([1, "two", 3])
+
 
 class TestStandardDeviation:
     def test_basic(self):
@@ -158,6 +172,10 @@ class TestStandardDeviation:
     def test_empty_raises(self):
         with pytest.raises(ValueError, match="empty list"):
             standard_deviation([])
+
+    def test_non_numeric_raises(self):
+        with pytest.raises(TypeError, match="All elements must be numeric"):
+            standard_deviation([1, 2, None])
 
 
 class TestClamp:

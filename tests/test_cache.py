@@ -221,6 +221,14 @@ class TestMemoize:
         double(5)
         assert call_count == 2
 
+    def test_unhashable_args_raises(self):
+        @memoize
+        def process(data):
+            return len(data)
+
+        with pytest.raises(TypeError, match="arguments must be hashable"):
+            process([1, 2, 3])
+
 
 class TestTimedMemoize:
     def test_basic_caching(self):
@@ -263,3 +271,11 @@ class TestTimedMemoize:
         compute.cache_clear()
         compute(5)
         assert call_count == 2
+
+    def test_unhashable_args_raises(self):
+        @timed_memoize(ttl=60.0)
+        def process(data):
+            return len(data)
+
+        with pytest.raises(TypeError, match="arguments must be hashable"):
+            process({"key": "value"})

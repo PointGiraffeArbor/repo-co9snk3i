@@ -130,9 +130,15 @@ def memoize(func: Callable) -> Callable:
     @wraps(func)
     def wrapper(*args, **kwargs):
         key = (args, tuple(sorted(kwargs.items())))
-        if key not in cache:
-            cache[key] = func(*args, **kwargs)
-        return cache[key]
+        try:
+            if key not in cache:
+                cache[key] = func(*args, **kwargs)
+            return cache[key]
+        except TypeError as e:
+            raise TypeError(
+                f"Cannot memoize {func.__name__}: arguments must be hashable. "
+                f"Got unhashable type in args or kwargs: {e}"
+            ) from e
 
     wrapper.cache = cache
     wrapper.cache_clear = lambda: cache.clear()
@@ -147,14 +153,20 @@ def timed_memoize(ttl: float = 60.0) -> Callable:
         @wraps(func)
         def wrapper(*args, **kwargs):
             key = (args, tuple(sorted(kwargs.items())))
-            now = time.time()
-            if key in cache:
-                value, expiry = cache[key]
-                if now < expiry:
-                    return value
-            result = func(*args, **kwargs)
-            cache[key] = (result, now + ttl)
-            return result
+            try:
+                now = time.time()
+                if key in cache:
+                    value, expiry = cache[key]
+                    if now < expiry:
+                        return value
+                result = func(*args, **kwargs)
+                cache[key] = (result, now + ttl)
+                return result
+            except TypeError as e:
+                raise TypeError(
+                    f"Cannot memoize {func.__name__}: arguments must be hashable. "
+                    f"Got unhashable type in args or kwargs: {e}"
+                ) from e
 
         wrapper.cache = cache
         wrapper.cache_clear = lambda: cache.clear()

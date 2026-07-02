@@ -60,15 +60,28 @@ def gcd(a: int, b: int) -> int:
 
 def lcm(a: int, b: int) -> int:
     """Compute the least common multiple of two integers."""
+    if not isinstance(a, int) or not isinstance(b, int):
+        raise TypeError("Both arguments must be integers")
     if a == 0 or b == 0:
         return 0
     return abs(a * b) // gcd(a, b)
+
+
+def _validate_numeric_list(numbers: List, func_name: str) -> None:
+    """Validate that all elements in a list are numeric."""
+    for i, x in enumerate(numbers):
+        if not isinstance(x, (int, float)):
+            raise TypeError(
+                f"All elements must be numeric for {func_name}, "
+                f"got {type(x).__name__} at index {i}"
+            )
 
 
 def mean(numbers: List[float]) -> float:
     """Compute the arithmetic mean of a list of numbers."""
     if not numbers:
         raise ValueError("Cannot compute mean of empty list")
+    _validate_numeric_list(numbers, "mean")
     return sum(numbers) / len(numbers)
 
 
@@ -76,6 +89,7 @@ def median(numbers: List[float]) -> float:
     """Compute the median of a list of numbers."""
     if not numbers:
         raise ValueError("Cannot compute median of empty list")
+    _validate_numeric_list(numbers, "median")
     sorted_nums = sorted(numbers)
     n = len(sorted_nums)
     mid = n // 2
@@ -88,6 +102,7 @@ def standard_deviation(numbers: List[float]) -> float:
     """Compute the population standard deviation of a list of numbers."""
     if not numbers:
         raise ValueError("Cannot compute standard deviation of empty list")
+    _validate_numeric_list(numbers, "standard_deviation")
     avg = mean(numbers)
     variance = sum((x - avg) ** 2 for x in numbers) / len(numbers)
     return math.sqrt(variance)

@@ -131,7 +131,8 @@ def _validate_schema_recursive(data: Any, schema: Dict, path: str, errors: List[
                         data[key], sub_schema, f"{path}.{key}" if path else key, errors
                     )
                 elif schema.get("required") and key in schema["required"]:
-                    errors.append(f"{path}.{key} if path else key: required field missing")
+                    field_path = f"{path}.{key}" if path else key
+                    errors.append(f"{field_path}: required field missing")
 
     if expected_type == "list" and "items" in schema:
         if isinstance(data, list):
